@@ -1,0 +1,173 @@
+DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Fire Sensitivity Generator</title>
+<style>
+  :root {
+    --bg: #14110f;
+    --panel: #201a16;
+    --line: #3a2f27;
+    --text: #f4ece4;
+    --muted: #a99b8d;
+    --fire: #ff7a1a;
+    --gold: #ffc542;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+  main { width: 100%; max-width: 520px; }
+  h1 {
+    font-family: Impact, "Arial Narrow Bold", sans-serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 8vw, 3rem);
+    line-height: 1.05;
+    margin: 0 0 8px;
+    letter-spacing: 0.5px;
+  }
+  .sub { color: var(--muted); margin: 0 0 24px; line-height: 1.5; }
+  .row { display: flex; gap: 10px; }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 16px;
+    font-size: 1rem;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  input::placeholder { color: var(--muted); }
+  button {
+    padding: 14px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    background: var(--fire);
+    color: #1a0e04;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--gold); }
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .error { color: #ff8a7a; min-height: 1.4em; margin: 8px 0 0; font-size: 0.9rem; }
+  #result { margin-top: 20px; display: none; }
+  .phone { color: var(--muted); margin: 0 0 12px; }
+  .phone strong { color: var(--text); }
+  .item {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+  .item-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .item-top span:last-child { font-size: 1.4rem; font-weight: 800; color: var(--gold); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--fire), var(--gold)); transition: width .5s ease; }
+  .again { width: 100%; margin-top: 6px; background: transparent; color: var(--fire); border: 2px solid var(--fire); }
+  .again:hover { background: var(--fire); color: #1a0e04; }
+  .note { color: var(--muted); font-size: 0.8rem; margin-top: 16px; line-height: 1.5; }
+  @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+  @media (max-width: 420px) { .row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Free Fire Sensitivity Generator</h1>
+  <p class="sub">Enter your phone name and get a fresh set of sensitivity numbers to try in your game.</p>
+
+  <div class="row">
+    <input id="phone" type="text" placeholder="e.g. Redmi Note 12" maxlength="60" autocomplete="off" aria-label="Phone name">
+    <button id="go" type="button">Generate</button>
+  </div>
+  <p class="error" id="error" role="alert"></p>
+
+  <section id="result" aria-live="polite">
+    <p class="phone">Sensitivity for <strong id="phoneName"></strong></p>
+    <div id="list"></div>
+    <button class="again" id="again" type="button">Generate again</button>
+  </section>
+
+  <p class="note">Numbers are random and for fun. Test them in training mode and adjust to your own play style.</p>
+</main>
+
+<script>
+  var MIN = 0;    // lowest value that can be generated
+  var MAX = 200;  // highest value that can be generated
+
+  var SETTINGS = ["General", "Red Dot", "2x Scope", "4x Scope", "Sniper Scope", "Free Look"];
+
+  function rand(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generate() {
+    var input = document.getElementById("phone");
+    var error = document.getElementById("error");
+    var name = input.value.trim();
+
+    if (name.length < 2) {
+      error.textContent = "Please enter your phone name first.";
+      document.getElementById("result").style.display = "none";
+      input.focus();
+      return;
+    }
+    error.textContent = "";
+
+    document.getElementById("phoneName").textContent = name;
+    var list = document.getElementById("list");
+    list.innerHTML = "";
+
+    var fills = [];
+    SETTINGS.forEach(function (label) {
+      var value = rand(MIN, MAX);
+
+      var item = document.createElement("div");
+      item.className = "item";
+
+      var top = document.createElement("div");
+      top.className = "item-top";
+      var l = document.createElement("span");
+      l.textContent = label;
+      var v = document.createElement("span");
+      v.textContent = value;
+      top.appendChild(l);
+      top.appendChild(v);
+
+      var bar = document.createElement("div");
+      bar.className = "bar";
+      var fill = document.createElement("div");
+      fill.className = "fill";
+      bar.appendChild(fill);
+
+      item.appendChild(top);
+      item.appendChild(bar);
+      list.appendChild(item);
+      fills.push([fill, value]);
+    });
+
+    document.getElementById("result").style.display = "block";
+    // animate bars after they are in the page
+    setTimeout(function () {
+      fills.forEach(function (f) { f[0].style.width = (f[1] / MAX * 100) + "%"; });
+    }, 30);
+  }
+
+  document.getElementById("go").addEventListener("click", generate);
+  document.getElementById("again").addEventListener("click", generate);
+  document.getElementById("phone").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") generate();
+  });
+</script>
+</body>
+</html>
